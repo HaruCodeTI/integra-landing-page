@@ -1,5 +1,10 @@
+import type { EventContext } from "@cloudflare/workers-types";
+
 interface Env {
-  GHL_WEBHOOK_URL: string;
+  GHL_API_TOKEN: string;
+  GHL_LOCATION_ID: string;
+  GHL_PIPELINE_ID: string;
+  GHL_STAGE_ID: string;
 }
 
 interface LeadData {
@@ -34,7 +39,7 @@ function validateLead(data: unknown): { valid: true; data: LeadData } | { valid:
   return { valid: true, data: { name, email, phone, company } };
 }
 
-export const onRequestPost: PagesFunction<Env> = async (context) => {
+export const onRequestPost = async (context: EventContext<Env, any, Record<string, unknown>>) => {
   const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -46,47 +51,101 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     const result = validateLead(body);
 
     if (!result.valid) {
-      return new Response(JSON.stringify({ error: result.error }), {
+      return new Response(JSON.stringify({ error: (result as { valid: false, error: string }).error }), {
         status: 400,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
 
-    const webhookUrl = context.env.GHL_WEBHOOK_URL;
-    if (!webhookUrl) {
+    const {
+      GHL_API_TOKEN,
+      GHL_LOCATION_ID,
+      GHL_PIPELINE_ID,
+      GHL_STAGE_ID,
+    } = context.env;
+
+    if (!GHL_API_TOKEN || !GHL_LOCATION_ID || !GHL_PIPELINE_ID || !GHL_STAGE_ID) {
       return new Response(
-        JSON.stringify({ error: "Webhook not configured" }),
+        JSON.stringify({ error: "GHL variables not configured" }),
         { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
 
-    const ghlPayload = {
-      firstName: result.data.name.split(" ")[0],
-      lastName: result.data.name.split(" ").slice(1).join(" "),
+    const headers = {
+      Authorization: `Bearer ${GHL_API_TOKEN}`,
+      Version: "2021-07-28",
+      "Content-Type": "application/json",
+    };
+
+    const nameParts = result.data.name.trim().split(" ");
+    const firstName = nameParts[0];
+    const lastName = nameParts.length > 1 ? nameParts.slice(1).join(" ") : "";
+
+    const upsertPayload = {
+      firstName,
+      lastName,
       email: result.data.email,
       phone: result.data.phone,
       companyName: result.data.company,
+      tags: ["lead_integra_erp"],
       source: "Landing Page IntegraERP",
+      locationId: GHL_LOCATION_ID,
     };
 
-    const ghlResponse = await fetch(webhookUrl, {
+    const upsertResponse = await fetch("https://services.leadconnectorhq.com/contacts/upsert", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(ghlPayload),
+      headers,
+      body: JSON.stringify(upsertPayload),
     });
 
-    if (!ghlResponse.ok) {
+    if (!upsertResponse.ok) {
+      const errorText = await upsertResponse.text();
+      console.error("GHL Upsert Error:", errorText);
       return new Response(
-        JSON.stringify({ error: "Failed to submit lead" }),
+        JSON.stringify({ error: "Failed to submit lead (Upsert)" }),
+        { status: 502, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    const upsertData = await upsertResponse.json() as any;
+    const contactId = upsertData.contact?.id || upsertData.id; // Tenta variações comuns caso doc GHL seja flexível
+
+    if (!contactId) {
+      return new Response(
+        JSON.stringify({ error: "Failed to retrieve contact ID from Upsert" }),
+        { status: 502, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    const oppPayload = {
+      pipelineId: GHL_PIPELINE_ID,
+      locationId: GHL_LOCATION_ID,
+      contactId: contactId,
+      name: `Lead - ${result.data.company}`,
+      status: "open",
+    };
+
+    const oppResponse = await fetch("https://services.leadconnectorhq.com/opportunities/", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(oppPayload),
+    });
+
+    if (!oppResponse.ok) {
+      const errorText = await oppResponse.text();
+      console.error("GHL Opportunity Error:", errorText);
+      return new Response(
+        JSON.stringify({ error: "Failed to create opportunity" }),
         { status: 502, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
 
     return new Response(
-      JSON.stringify({ success: true, message: "Lead submitted successfully" }),
+      JSON.stringify({ success: true, message: "Lead submitted and opportunity created successfully" }),
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
-  } catch {
+  } catch (err) {
+    console.error("Internal Error:", err);
     return new Response(
       JSON.stringify({ error: "Internal server error" }),
       { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -94,7 +153,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   }
 };
 
-export const onRequestOptions: PagesFunction = async () => {
+export const onRequestOptions = async () => {
   return new Response(null, {
     status: 204,
     headers: {

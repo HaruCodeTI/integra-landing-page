@@ -1,9 +1,41 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { LayoutDashboard, FileText, Wrench } from "lucide-react";
+
+const features = [
+  {
+    id: "dashboard",
+    title: "Visão Geral Centralizada",
+    description: "Acompanhe orçamentos, OSs abertas e faturamento em tempo real.",
+    imgSrc: "/images/product/dashboard-main@2x.webp",
+    icon: LayoutDashboard,
+  },
+  {
+    id: "os",
+    title: "Ordem de Serviço",
+    description: "Controle todo o ciclo de vida da manutenção, do recebimento à entrega.",
+    imgSrc: "/images/product/dashboard-main@2x.webp", // Placeholder
+    icon: Wrench,
+  },
+  {
+    id: "orçamentos",
+    title: "Orçamentos Ágeis",
+    description: "Gere orçamentos profissionais em segundos e envie direto ao cliente.",
+    imgSrc: "/images/product/dashboard-main@2x.webp", // Placeholder
+    icon: FileText,
+  }
+];
 
 export function ProductScreenshot() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+
   return (
+
     <section id="modulos" className="bg-brand-bg py-20">
       <div className="mx-auto max-w-7xl px-6">
         <div className="mb-14 text-center">

@@ -34,6 +34,22 @@ export function ProductScreenshot() {
   const [progress, setProgress] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
+  useEffect(() => {
+    if (isHovered) return;
+
+    const interval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          setActiveIndex((current) => (current + 1) % features.length);
+          return 0;
+        }
+        return prev + 2; // ~5 seconds total duration
+      });
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [isHovered, activeIndex]);
+
   return (
 
     <section id="modulos" className="bg-brand-bg py-20">

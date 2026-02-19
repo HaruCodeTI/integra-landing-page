@@ -81,8 +81,8 @@ export function ProductScreenshot() {
                     setProgress(0);
                   }}
                   className={`relative flex flex-col items-start rounded-xl p-5 text-left transition-all overflow-hidden ${isActive
-                      ? "bg-white shadow-lg ring-1 ring-gray-200"
-                      : "hover:bg-gray-50 opacity-70 hover:opacity-100"
+                    ? "bg-white shadow-lg ring-1 ring-gray-200"
+                    : "hover:bg-gray-50 opacity-70 hover:opacity-100"
                     }`}
                 >
                   <div className="flex items-center gap-3">
@@ -110,7 +110,13 @@ export function ProductScreenshot() {
           </div>
 
           {/* Right Column: Showcase (Setup for Task 4) */}
-          <div className="relative lg:col-span-8 max-lg:order-1">
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="relative lg:col-span-8 max-lg:order-1"
+          >
             <div className="absolute -inset-8 -z-10 rounded-3xl bg-brand-secondary/20 blur-3xl" />
 
             <div className="overflow-hidden rounded-xl bg-white shadow-2xl">
@@ -125,15 +131,29 @@ export function ProductScreenshot() {
                 </div>
               </div>
 
-              <div className="aspect-video bg-gradient-to-br from-brand-accent/40 via-white to-brand-secondary/10 p-8">
-                <div className="flex h-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300">
-                  <p className="text-sm text-brand-text-muted">
-                    Screenshot do dashboard será inserido aqui
-                  </p>
-                </div>
+              {/* Dashboard screenshot with transitions */}
+              <div className="relative aspect-video bg-gray-100 overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeIndex}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.4 }}
+                    className="absolute inset-0"
+                  >
+                    <Image
+                      src={features[activeIndex].imgSrc}
+                      alt={features[activeIndex].title}
+                      fill
+                      className="object-cover object-top"
+                      priority={activeIndex === 0}
+                    />
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

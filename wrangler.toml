@@ -1,3 +1,9 @@
 name = "integra-landing"
 compatibility_date = "2024-09-23"
 pages_build_output_dir = "out"
+
+[vars]
+GHL_API_TOKEN = "pit-d9cffae3-e4e5-411b-a9b3-1a63770ad345"
+GHL_LOCATION_ID = "oRvGyVnc86kODGV5rdcg"
+GHL_PIPELINE_ID = "I7yNeWs5qrXg7iC3gQcb"
+GHL_STAGE_ID = "83439418-1cd4-40a0-b3d4-6368c6cf572f"

@@ -1,0 +1,51 @@
+"use client";
+
+import { motion } from "framer-motion";
+
+export function ProductScreenshot() {
+  return (
+    <section id="modulos" className="bg-brand-bg py-20">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="mb-14 text-center">
+          <h2 className="font-[family-name:var(--font-heading)] text-3xl font-bold tracking-tight md:text-4xl">
+            Conheça a interface
+          </h2>
+          <p className="mt-4 text-lg text-brand-text-muted">
+            Interface limpa e intuitiva que sua equipe domina em minutos.
+          </p>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="relative mx-auto max-w-5xl"
+        >
+          <div className="absolute -inset-8 -z-10 rounded-3xl bg-brand-secondary/20 blur-3xl" />
+
+          <div className="overflow-hidden rounded-xl bg-white shadow-2xl">
+            <div className="flex items-center gap-2 border-b border-gray-200 bg-gray-50 px-4 py-3">
+              <div className="flex gap-1.5">
+                <div className="h-3 w-3 rounded-full bg-red-400" />
+                <div className="h-3 w-3 rounded-full bg-yellow-400" />
+                <div className="h-3 w-3 rounded-full bg-green-400" />
+              </div>
+              <div className="ml-4 flex-1 rounded-md bg-gray-200 px-4 py-1.5 text-center text-xs text-gray-500">
+                app.integra-erp.app.br
+              </div>
+            </div>
+
+            <div className="aspect-video bg-gradient-to-br from-brand-accent/40 via-white to-brand-secondary/10 p-8">
+              <div className="flex h-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300">
+                <p className="text-sm text-brand-text-muted">
+                  Screenshot do dashboard será inserido aqui
+                </p>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
